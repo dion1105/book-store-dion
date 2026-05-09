@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản Lý Sách - Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fas fa-book-open me-2"></i>Quản Lý Sách</h2>
+        <a th:href="@{/admin/books/add}" class="btn btn-success">
+            <i class="fas fa-plus me-2"></i>Thêm Sách Mới
+        </a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Ảnh</th>
+                        <th>Tên sách</th>
+                        <th>Tác giả</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="book : ${books}">
+                        <td class="align-middle" th:text="${book.id}"></td>
+                        <td class="align-middle">
+                            <img th:src="${book.coverImage != null ? book.coverImage : 'https://via.placeholder.com/50x70'}"
+                                 style="width:50px; height:70px; object-fit:cover; border-radius:4px;">
+                        </td>
+                        <td class="align-middle fw-semibold" th:text="${book.title}"></td>
+                        <td class="align-middle" th:text="${book.author}"></td>
+                        <td class="align-middle" th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                        <td class="align-middle">
+                            <span class="badge" th:classappend="${book.quantity > 10} ? 'bg-success' : (${book.quantity > 0} ? 'bg-warning' : 'bg-danger')"
+                                  th:text="${book.quantity}"></span>
+                        </td>
+                        <td class="align-middle">
+                            <a th:href="@{/admin/books/edit/{id}(id=${book.id})}" class="btn btn-sm btn-warning me-1">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form th:action="@{/admin/books/delete/{id}(id=${book.id})}" method="post" style="display:inline"
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa sách này?')">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
